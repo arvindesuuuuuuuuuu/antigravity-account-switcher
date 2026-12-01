@@ -2,6 +2,10 @@
 
 Multi-account profile and quota switcher plugin for **Google Antigravity** on Windows. Save, inspect, switch, and rotate between multiple Google accounts without losing track of usage quotas or hitting rate-limit dead ends.
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="Antigravity Account Switcher UI" width="460" />
+</p>
+
 ## Features
 
 - **Side-Pane Dashboard UI**: Clean Antigravity sidecar web UI (`Account Switcher`) displaying your active account, plan tier, and account pool.
