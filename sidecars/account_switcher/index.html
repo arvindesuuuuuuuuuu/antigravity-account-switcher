@@ -1,0 +1,2706 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Antigravity Account Switcher</title>
+  <script src="/preload.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0b0e16;
+      --text-primary: #f0f4f8;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --card-bg: #131826;
+      --card-bg-elevated: #171d2e;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-color: #3b82f6;
+      --accent-hover: #2563eb;
+      --success-color: #10b981;
+      --warning-color: #f59e0b;
+      --danger-color: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+
+    html, body {
+      background: #0b0e16 !important;
+      background-color: #0b0e16 !important;
+      background-image: radial-gradient(ellipse 85% 38% at 50% -12%, rgba(59, 130, 246, 0.11), transparent 70%) !important;
+      background-repeat: no-repeat !important;
+      color: var(--text-primary) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.4;
+      user-select: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      padding: 10px 12px;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: linear-gradient(180deg, rgba(23, 29, 46, 0.96) 0%, rgba(17, 21, 34, 0.98) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 11px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: #f0f4f8 !important;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-title-text {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .header-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .header-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #f0f4f8 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-subtitle {
+      font-size: 10px;
+      color: #94a3b8 !important;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card Container */
+    .card {
+      background: linear-gradient(180deg, rgba(23, 29, 44, 0.96) 0%, rgba(17, 21, 34, 0.98) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .card-hero {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.75), rgba(59, 130, 246, 0.75), rgba(139, 92, 246, 0.45));
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-header-left,
+    .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .card-header-right {
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Unified Chip & Badge System */
+    .badge {
+      font-size: 9.5px;
+      padding: 2px 6.5px;
+      border-radius: 9999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-status {
+      height: 18px;
+      padding: 0 7px;
+      font-size: 9px;
+      font-weight: 600;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: 0.15px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot-pulse,
+    .badge-active-pulse {
+      width: 5px;
+      height: 5px;
+      background-color: var(--success-color);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--success-color);
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .chip-status-active,
+    .badge-active {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.34);
+    }
+
+    .chip-status-ready {
+      background: rgba(16, 185, 129, 0.10);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.24);
+    }
+    .chip-status-ready .status-dot {
+      background: #10b981;
+      box-shadow: 0 0 4px rgba(16, 185, 129, 0.5);
+    }
+
+    .chip-status-reset {
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.32);
+    }
+
+    .chip-status-low {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.34);
+    }
+    .chip-status-low .status-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 4px rgba(245, 158, 11, 0.5);
+    }
+
+    .chip-status-cooldown {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.34);
+    }
+
+    .chip-status-unsynced {
+      background: rgba(148, 163, 184, 0.08);
+      color: #94a3b8;
+      border: 1px dashed rgba(148, 163, 184, 0.30);
+    }
+
+    .chip-status-signedout,
+    .badge-signed-out {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+
+    .chip-alias {
+      height: 17px;
+      padding: 0 5.5px;
+      font-size: 9px;
+      font-weight: 500;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      flex-shrink: 0;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip-alias-hero {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.30);
+    }
+
+    /* Plan Status Chips */
+    .chip-plan {
+      height: 18px;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 7px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      letter-spacing: 0.35px;
+      line-height: 1;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .chip-plan svg {
+      flex-shrink: 0;
+    }
+
+    .chip-plan-pro {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(99, 102, 241, 0.16));
+      color: #e9d5ff;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 8px rgba(139, 92, 246, 0.22);
+    }
+
+    .chip-plan-ultra {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(245, 158, 11, 0.18));
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 8px rgba(236, 72, 153, 0.22);
+    }
+
+    .chip-plan-free {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+    }
+
+    .chip-plan-workspace {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.16));
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 8px rgba(16, 185, 129, 0.20);
+    }
+
+    .btn:focus-visible,
+    .input-compact:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55) !important;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+
+    /* Avatars */
+    .avatar-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--success-color);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    .avatar-sm-img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    .account-hero {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .account-info {
+      flex-grow: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .account-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .account-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .account-email {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    }
+
+    .btn-secondary,
+    #btn-refresh {
+      background: rgba(255, 255, 255, 0.07) !important;
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--card-border) !important;
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    #btn-refresh:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14) !important;
+      background-color: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    .btn-secondary:active,
+    #btn-refresh:active {
+      background: rgba(255, 255, 255, 0.09) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+
+    .btn-switch {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 10px;
+      letter-spacing: 0.25px;
+      padding: 3.5px 9px;
+      box-shadow: 0 2px 7px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-switch:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+      background-color: #3b82f6 !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-switch:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-switch:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-switch svg {
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .btn-switch:hover:not(:disabled) svg:not(.spin) {
+      transform: rotate(180deg);
+    }
+
+    .btn-switch-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      background-color: #10b981 !important;
+      border-color: rgba(16, 185, 129, 0.5) !important;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.5) !important;
+      color: #ffffff !important;
+    }
+
+    .detected-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+      animation: modalFadeIn 0.2s ease;
+    }
+
+    .detected-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .detected-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .detected-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #34d399;
+      line-height: 1.2;
+    }
+
+    .detected-email {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-save-quick {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      font-size: 10px !important;
+      padding: 3px 9px !important;
+      border-radius: 5px !important;
+      box-shadow: 0 2px 7px rgba(16, 185, 129, 0.4) !important;
+      flex-shrink: 0;
+    }
+
+    .btn-save-quick:hover {
+      background: #059669 !important;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      padding: 4px 5px;
+      opacity: 0.65;
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+      opacity: 1;
+    }
+
+    /* Profiles List */
+    .profile-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: rgba(11, 14, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .profile-item:hover {
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(18, 24, 38, 0.72);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .profile-item.is-active {
+      border-color: rgba(16, 185, 129, 0.36);
+      border-left: 2.5px solid #10b981;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 60%);
+    }
+
+    .profile-item.is-cooldown:not(.is-active) {
+      border-color: rgba(248, 113, 113, 0.22);
+      opacity: 0.92;
+    }
+
+    .profile-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      flex: 1 1 auto;
+    }
+
+    .profile-details {
+      min-width: 0;
+      overflow: hidden;
+      flex: 1 1 auto;
+    }
+
+    .profile-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4.5px;
+      min-width: 0;
+    }
+
+    .profile-display-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .profile-email {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Quota Grid (Active Account) */
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .quota-card {
+      background: rgba(10, 13, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+      transition: border-color 0.2s ease;
+    }
+
+    .quota-card:hover {
+      border-color: rgba(255, 255, 255, 0.13);
+    }
+
+    .quota-card-label {
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quota-bar-container {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quota-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    /* Pool Item Quota Grid (Every Pool Card) */
+    .pool-quota-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: rgba(9, 12, 20, 0.52);
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .pool-quota-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .pool-quota-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3px;
+      font-size: 9px;
+      line-height: 1.2;
+    }
+
+    .pool-quota-label {
+      color: var(--text-secondary);
+      font-size: 8.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pool-quota-val {
+      font-weight: 700 !important;
+      font-size: 9.5px !important;
+      font-variant-numeric: tabular-nums;
+      background: transparent !important;
+      flex-shrink: 0;
+    }
+
+    .pool-quota-track {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pool-quota-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    /* Text & Bar Semantic Colors */
+    .text-good {
+      color: #34d399 !important;
+      background: transparent !important;
+    }
+
+    .text-med {
+      color: #fbbf24 !important;
+      background: transparent !important;
+    }
+
+    .text-low {
+      color: #f87171 !important;
+      background: transparent !important;
+    }
+
+    .text-muted-na {
+      color: #64748b !important;
+      background: transparent !important;
+    }
+
+    .bar-good {
+      background: linear-gradient(90deg, #059669, #34d399) !important;
+    }
+
+    .bar-med {
+      background: linear-gradient(90deg, #d97706, #fbbf24) !important;
+    }
+
+    .bar-low {
+      background: linear-gradient(90deg, #dc2626, #f87171) !important;
+    }
+
+    .bar-muted-na {
+      background: rgba(148, 163, 184, 0.22) !important;
+    }
+
+    /* Compact Add Account Row & Footer */
+    .add-account-compact {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px dashed rgba(255, 255, 255, 0.11);
+      border-radius: 7px;
+    }
+
+    .input-compact {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--card-border);
+      border-radius: 5px;
+      padding: 4.5px 8px;
+      font-size: 11px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-compact:focus {
+      border-color: var(--accent-color);
+    }
+
+    .add-account-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 2px;
+    }
+
+    .add-account-hint {
+      display: block;
+      flex: 1 1 170px;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .add-account-hint strong {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(20, 27, 45, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      color: #f8fafc;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+      transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      pointer-events: none;
+      z-index: 10001;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+      animation: modalFadeIn 0.15s ease;
+    }
+
+    .modal-box {
+      background: #161a29;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 11px;
+      padding: 13px 15px;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: modalScaleUp 0.15s ease;
+    }
+
+    .modal-icon-danger {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-content {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-grow: 1;
+    }
+
+    .modal-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f0f4f8;
+    }
+
+    .modal-desc {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-danger-action {
+      background: #dc2626 !important;
+      color: white !important;
+      border: 1px solid #ef4444 !important;
+      font-weight: 600 !important;
+    }
+
+    .btn-danger-action:hover {
+      background: #b91c1c !important;
+    }
+
+    .modal-box-primary {
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .modal-icon-primary {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(59, 130, 246, 0.32);
+    }
+
+    .btn-primary-action {
+      background: #2563eb !important;
+      color: white !important;
+      border: 1px solid #3b82f6 !important;
+      font-weight: 600 !important;
+    }
+
+    .btn-primary-action:hover:not(:disabled) {
+      background: #1d4ed8 !important;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalScaleUp {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Real-Time Telemetry, Switch Mode & Mismatch Banner */
+    .btn-mode-toggle {
+      height: 23px;
+      font-size: 9.5px !important;
+      padding: 0 8px !important;
+      border-radius: 6px !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mode-restart {
+      background: rgba(139, 92, 246, 0.16) !important;
+      color: #c4b5fd !important;
+      border: 1px solid rgba(139, 92, 246, 0.35) !important;
+    }
+
+    .btn-mode-restart:hover {
+      background: rgba(139, 92, 246, 0.28) !important;
+    }
+
+    .btn-mode-reload {
+      background: rgba(59, 130, 246, 0.16) !important;
+      color: #93c5fd !important;
+      border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    }
+
+    .btn-mode-reload:hover {
+      background: rgba(59, 130, 246, 0.28) !important;
+    }
+
+    .freshness-pill {
+      height: 18px;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 0 6.5px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .freshness-live {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .freshness-cached {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .mismatch-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+      animation: modalFadeIn 0.2s ease;
+    }
+
+    .mismatch-text {
+      font-size: 10px;
+      color: #fde68a;
+      line-height: 1.35;
+    }
+
+    .btn-restart-now {
+      background: #f59e0b !important;
+      color: #0b0e16 !important;
+      font-weight: 700 !important;
+      font-size: 10px !important;
+      padding: 3.5px 9px !important;
+      border-radius: 6px !important;
+      flex-shrink: 0;
+      border: none !important;
+    }
+
+    .btn-restart-now:hover:not(:disabled) {
+      background: #d97706 !important;
+    }
+
+    .quota-submeta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quota-reset {
+      color: #94a3b8;
+      font-size: 8.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pool-reset-tag {
+      font-size: 8px;
+      color: #fbbf24;
+      margin-left: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pool-fresh-tag {
+      font-size: 8.5px;
+      color: #64748b;
+      margin-left: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pool-fresh-live {
+      color: #34d399;
+    }
+
+    @keyframes quotaFlash {
+      0% { box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.8), 0 0 10px rgba(59, 130, 246, 0.35); }
+      100% { box-shadow: none; }
+    }
+
+    .quota-flash {
+      animation: quotaFlash 0.9s ease-out;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 410px) {
+      .container {
+        padding: 8px 9px;
+        gap: 8px;
+      }
+      .header {
+        padding: 7px 9px;
+      }
+      .header-subtitle {
+        display: none;
+      }
+      .card {
+        padding: 8px 9px;
+      }
+      .card-header {
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .profile-item {
+        padding: 7px 8px;
+      }
+      .profile-name {
+        row-gap: 3px;
+      }
+    }
+
+    @media (max-width: 310px) {
+      .quota-grid {
+        grid-template-columns: 1fr;
+      }
+      .add-account-compact {
+        flex-wrap: wrap;
+      }
+      #btn-save-current {
+        width: 100%;
+      }
+      .pool-quota-grid {
+        gap: 4px;
+        padding: 4px 5px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 14px 18px;
+        gap: 11px;
+      }
+      .quota-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .badge-active-pulse,
+      .status-dot-pulse,
+      .quota-flash,
+      .spin {
+        animation: none !important;
+      }
+      .quota-bar-fill,
+      .pool-quota-fill,
+      .profile-item,
+      .btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title-group">
+        <div class="header-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <polyline points="16 11 18 13 22 9"></polyline>
+          </svg>
+        </div>
+        <div class="header-title-text">
+          <div class="header-title">Account Switcher</div>
+          <div class="header-subtitle">Google Profile &amp; Quota Manager</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="btn-switch-mode" class="btn btn-mode-toggle btn-mode-restart" title="What happens automatically when you click Switch on an account. Click to toggle.">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>Auto: Restart</span>
+        </button>
+        <button id="btn-refresh" class="btn btn-secondary btn-sm" title="Refresh live quotas &amp; pool status">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Account Card -->
+    <section class="card card-hero">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title">Active Google Account</span>
+        </div>
+        <div class="card-header-right">
+          <span id="live-freshness-pill" class="freshness-pill freshness-cached" style="display: none;">● Syncing</span>
+          <span id="active-status-badge" class="chip-status chip-status-active">
+            <span class="status-dot-pulse"></span>
+            In Use
+          </span>
+        </div>
+      </div>
+
+      <div class="account-hero">
+        <img id="active-avatar-img" class="avatar-img" src="" alt="Google Avatar" style="display: none;" />
+        <div id="active-avatar-fallback" class="avatar-img" style="display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">?</div>
+        <div class="account-info">
+          <div class="account-name-row">
+            <span class="account-name" id="active-google-name">Loading account...</span>
+            <span class="chip-alias chip-alias-hero" id="active-profile-pill" style="display: none;"></span>
+            <span id="active-plan-chip"></span>
+            <span id="active-health-chip"></span>
+          </div>
+          <div class="account-email" id="active-email">...</div>
+        </div>
+      </div>
+
+      <!-- Active Quota Meters -->
+      <div id="active-quota-container" style="display: flex; flex-direction: column; gap: 4px; margin-top: 2px;">
+        <div class="quota-grid" id="active-quota-grid">
+          <!-- Populated via keyed DOM reconciliation -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Session Mismatch Warning Banner -->
+    <div id="session-mismatch-banner" class="mismatch-banner" style="display: none;">
+      <div class="mismatch-text" id="session-mismatch-text">
+        Antigravity is still using a different cached Google session. Restart to finish switching.
+      </div>
+      <button id="btn-restart-now" class="btn btn-restart-now btn-sm" title="Restart Antigravity now to apply switched credentials">
+        Restart Now
+      </button>
+    </div>
+
+    <!-- Auto-Detected New Account Banner -->
+    <div id="detected-account-banner" class="detected-banner" style="display: none;">
+      <div class="detected-left">
+        <span class="detected-icon">✨</span>
+        <div style="min-width: 0; overflow: hidden;">
+          <div class="detected-title">New Google Account Detected!</div>
+          <div class="detected-email" id="detected-account-text">user@gmail.com</div>
+        </div>
+      </div>
+      <button id="btn-quick-add-detected" class="btn btn-save-quick btn-sm" title="Add this detected account to your pool with 1 click">
+        + Add to Pool
+      </button>
+    </div>
+
+    <!-- Saved Profiles / Switch Section -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="card-title">Accounts Pool &amp; Usage</span>
+          <span id="profiles-count-badge" class="badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 9.5px;">0</span>
+        </div>
+        <div class="card-header-right">
+          <button id="btn-sync-all-quotas" class="btn btn-secondary btn-sm" title="Sync active account quota &amp; clear expired resets">
+            <svg id="sync-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            <span>Sync Quotas</span>
+          </button>
+          <button id="btn-rotate-next" class="btn btn-primary btn-sm" title="Rotate immediately to next account on rate limit">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span>Next Account</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="profiles-list" style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="text-align: center; color: var(--text-secondary); padding: 12px 0;">
+          Loading Google profiles...
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Add Account Section -->
+    <section class="card" style="padding: 8px 11px; gap: 7px;">
+      <div class="add-account-compact">
+        <input type="text" id="new-profile-name" class="input-compact" placeholder="Optional custom label (defaults to Google name)..." />
+        <button id="btn-save-current" class="btn btn-primary btn-sm" title="Snapshot active session into pool">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add to Pool</span>
+        </button>
+      </div>
+      <div class="add-account-footer">
+        <div class="add-account-hint">
+          Sign into another account via Antigravity or Google, then click <strong>Add to Pool</strong>.
+        </div>
+        <button id="btn-request-sign-in" class="btn btn-secondary btn-sm" style="font-size: 9.5px; padding: 3px 8px;" title="Trigger Google sign-in to authenticate a new account">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+          <span>Sign In Another</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast">Profile switched!</div>
+
+  <!-- Sign In Another Account Modal -->
+  <div id="signin-modal-backdrop" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-box-primary">
+      <div class="modal-icon-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+        </svg>
+      </div>
+      <div class="modal-content">
+        <div class="modal-title">Sign In Another Google Account</div>
+        <div class="modal-desc">
+          <p style="margin-bottom: 5px;">
+            Active session (<strong id="signin-current-email" style="color: #f0f4f8;">current account</strong>) will be saved to your pool automatically if needed.
+          </p>
+          <ol style="padding-left: 14px; display: flex; flex-direction: column; gap: 3px; color: #cbd5e1;">
+            <li>Click <strong>Open Sign-In Screen</strong> to clear the live session and refresh Antigravity.</li>
+            <li>Sign into your new Google account in the browser when prompted.</li>
+            <li>Once Antigravity finishes loading, click <strong>+ Add to Pool</strong>.</li>
+          </ol>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancel-signin" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+          <button id="btn-confirm-signin" class="btn btn-primary-action btn-sm" type="button">Open Sign-In Screen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="delete-modal-backdrop" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-icon-danger">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </div>
+      <div class="modal-content">
+        <div class="modal-title">Delete Account Profile?</div>
+        <div class="modal-desc">
+          Are you sure you want to remove <strong id="delete-profile-target-name" style="color: #f0f4f8;"></strong> from the saved pool?
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancel-delete" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+          <button id="btn-confirm-delete" class="btn btn-danger-action btn-sm" type="button">Delete Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inlined, Uncached Frontend Logic -->
+  <script>
+    const fetchApi = (url, options = {}) => {
+      if (window.sidecar && typeof window.sidecar.fetch === 'function') {
+        return window.sidecar.fetch(url, options);
+      }
+      return fetch(url, options);
+    };
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    function triggerAutoReload() {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'sidecar-key-event',
+            payload: {
+              eventType: 'keydown',
+              key: 'r',
+              code: 'KeyR',
+              ctrlKey: true,
+              metaKey: false,
+              altKey: false,
+              shiftKey: false,
+              repeat: false
+            }
+          }, '*');
+
+          window.parent.postMessage({
+            type: 'sidecar-key-event',
+            payload: {
+              eventType: 'keyup',
+              key: 'r',
+              code: 'KeyR',
+              ctrlKey: false,
+              metaKey: false,
+              altKey: false,
+              shiftKey: false,
+              repeat: false
+            }
+          }, '*');
+
+          if (window.sidecar && window.sidecar.auth && typeof window.sidecar.auth.requestCredentialRefresh === 'function') {
+            window.sidecar.auth.requestCredentialRefresh();
+          }
+        }
+      } catch (err) {
+        console.error('Auto reload error:', err);
+      }
+    }
+
+    const GRADIENTS = [
+      'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+      'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+      'linear-gradient(135deg, #ec4899, #be185d)',
+      'linear-gradient(135deg, #10b981, #047857)',
+      'linear-gradient(135deg, #f59e0b, #b45309)',
+      'linear-gradient(135deg, #06b6d4, #0e7490)'
+    ];
+
+    function getAvatarGradient(str) {
+      if (!str) return GRADIENTS[0];
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return GRADIENTS[Math.abs(hash) % GRADIENTS.length];
+    }
+
+    const PLAN_ICONS = {
+      pro: '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      ultra: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>',
+      workspace: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+      free: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>'
+    };
+
+    function getPlanChipHtml(plan) {
+      const p = (plan || 'Free').trim();
+      const lower = p.toLowerCase();
+
+      if (lower.includes('ultra')) {
+        return `<span class="chip-plan chip-plan-ultra" title="Google AI Ultra Plan">${PLAN_ICONS.ultra}<span>Ultra</span></span>`;
+      }
+      if (lower.includes('pro')) {
+        return `<span class="chip-plan chip-plan-pro" title="Google AI Pro Plan">${PLAN_ICONS.pro}<span>Pro</span></span>`;
+      }
+      if (lower.includes('work') || lower.includes('enterprise')) {
+        return `<span class="chip-plan chip-plan-workspace" title="Google Workspace / Enterprise Plan">${PLAN_ICONS.workspace}<span>Workspace</span></span>`;
+      }
+      return `<span class="chip-plan chip-plan-free" title="Free Tier">${PLAN_ICONS.free}<span>Free</span></span>`;
+    }
+
+    function getQuotaTextClass(pct) {
+      if (pct === undefined || pct === null) return 'text-muted-na';
+      if (pct >= 50) return 'text-good';
+      if (pct >= 20) return 'text-med';
+      return 'text-low';
+    }
+
+    function getQuotaBarClass(pct) {
+      if (pct === undefined || pct === null) return 'bar-muted-na';
+      if (pct >= 50) return 'bar-good';
+      if (pct >= 20) return 'bar-med';
+      return 'bar-low';
+    }
+
+    function extractBucketInfo(quotaObj, key, fallbackStr) {
+      if (quotaObj && quotaObj[key] && quotaObj[key].remaining !== undefined && quotaObj[key].remaining !== null) {
+        const b = quotaObj[key];
+        const val = Number(b.remaining);
+        const exactVal = (b.remainingExact !== undefined && b.remainingExact !== null) ? Number(b.remainingExact) : val;
+        return {
+          val: Number.isNaN(val) ? null : val,
+          exactVal: Number.isNaN(exactVal) ? null : exactVal,
+          resetTime: b.resetTime || null,
+          autoReset: Boolean(b.autoReset),
+          description: b.description || ''
+        };
+      }
+      if (fallbackStr && typeof fallbackStr === 'string') {
+        const matched = fallbackStr.match(/(\d+(?:\.\d+)?)/);
+        if (matched) {
+          const val = Number(matched[1]);
+          return { val, exactVal: val, resetTime: null, autoReset: false, description: '' };
+        }
+      }
+      return { val: null, exactVal: null, resetTime: null, autoReset: false, description: '' };
+    }
+
+    function formatPctDisplay(info) {
+      if (!info || info.val === null) return '—';
+      const num = info.exactVal !== null ? info.exactVal : info.val;
+      if (Number.isInteger(num) || Math.abs(num - Math.round(num)) < 0.05) {
+        return `${Math.round(num)}%${info.autoReset ? ' ↻' : ''}`;
+      }
+      return `${num.toFixed(1)}%${info.autoReset ? ' ↻' : ''}`;
+    }
+
+    function formatCountdown(isoStr) {
+      if (!isoStr) return '';
+      const target = Date.parse(isoStr);
+      if (Number.isNaN(target)) return '';
+      const diffMs = target - Date.now();
+      if (diffMs <= 0) return 'Reset';
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return `${days}d ${hours}h`;
+      if (hours > 0) return `${hours}h ${mins}m`;
+      return `${mins}m ${secs}s`;
+    }
+
+    function formatTimeAgo(isoOrMs) {
+      if (!isoOrMs) return '';
+      const ms = typeof isoOrMs === 'number' ? isoOrMs : Date.parse(isoOrMs);
+      if (Number.isNaN(ms)) return '';
+      const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+      if (sec < 5) return 'just now';
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr}h ago`;
+      return `${Math.floor(hr / 24)}d ago`;
+    }
+
+    function computeAccountHealth(profile, isActive) {
+      const qObj = profile.Quota || profile.quota;
+      const g5h = extractBucketInfo(qObj, 'gemini-5h', profile.Gemini5h);
+      const gWk = extractBucketInfo(qObj, 'gemini-weekly', profile.GeminiWeekly);
+      const c5h = extractBucketInfo(qObj, '3p-5h', profile.Claude5h);
+      const infos = [g5h, gWk, c5h];
+      const vals = infos.map(b => b.val).filter(v => v !== null);
+
+      if (vals.length === 0) {
+        return isActive
+          ? { kind: 'active', label: 'Active', resetTime: null }
+          : { kind: 'unsynced', label: 'No Data', resetTime: null };
+      }
+
+      const zeroResetCandidates = [g5h, gWk]
+        .filter(b => b.val !== null && b.val <= 0 && b.resetTime && Date.parse(b.resetTime) > Date.now())
+        .sort((a, b) => Date.parse(a.resetTime) - Date.parse(b.resetTime));
+
+      if (zeroResetCandidates.length > 0 || g5h.val === 0 || gWk.val === 0) {
+        return {
+          kind: 'cooldown',
+          label: 'Cooldown',
+          resetTime: zeroResetCandidates[0] ? zeroResetCandidates[0].resetTime : null
+        };
+      }
+
+      if (vals.some(v => v < 25)) {
+        return { kind: 'low', label: 'Low Quota', resetTime: null };
+      }
+
+      if (isActive) {
+        return { kind: 'active', label: 'Active', resetTime: null };
+      }
+
+      if (infos.some(b => b.autoReset)) {
+        return { kind: 'reset', label: 'Reset Ready', resetTime: null };
+      }
+
+      return { kind: 'ready', label: 'Ready', resetTime: null };
+    }
+
+    function getHealthChipHtml(health) {
+      if (!health) return '';
+      if (health.kind === 'active') {
+        return `<span class="chip-status chip-status-active" title="Currently active account"><span class="status-dot-pulse"></span><span>Active</span></span>`;
+      }
+      if (health.kind === 'cooldown') {
+        const cd = health.resetTime ? formatCountdown(health.resetTime) : '';
+        const showTimer = cd && cd !== 'Reset';
+        const timerHtml = showTimer
+          ? `<span>·</span><span data-reset-time="${escapeHtml(health.resetTime)}" data-prefix="" data-was-active="1">${escapeHtml(cd)}</span>`
+          : '';
+        return `<span class="chip-status chip-status-cooldown" data-health-key="cooldown|${escapeHtml(health.resetTime || '')}" title="Quota exhausted — waiting for reset window"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Cooldown</span>${timerHtml}</span>`;
+      }
+      if (health.kind === 'low') {
+        return `<span class="chip-status chip-status-low" data-health-key="low" title="One or more quota windows below 25%"><span class="status-dot"></span><span>Low Quota</span></span>`;
+      }
+      if (health.kind === 'reset') {
+        return `<span class="chip-status chip-status-reset" data-health-key="reset" title="Reset window passed — ready at 100%"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset Ready</span></span>`;
+      }
+      if (health.kind === 'unsynced') {
+        return `<span class="chip-status chip-status-unsynced" data-health-key="unsynced" title="No quota snapshot captured yet"><span>No Data</span></span>`;
+      }
+      return `<span class="chip-status chip-status-ready" data-health-key="ready" title="Healthy quota available"><span class="status-dot"></span><span>Ready</span></span>`;
+    }
+
+    let prevActiveQuotas = {};
+    let lastLiveMeta = { connected: false, liveQuota: false, fetchedAtMs: 0, lsEmail: '' };
+    let currentSwitchMode = 'restart';
+    let isLoadingStatus = false;
+    let isSwitching = false;
+    let resetTriggeredThisTick = false;
+
+    const SWITCH_MODE_ICONS = {
+      restart: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+      reload: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    };
+
+    function updateSwitchModeButton(mode) {
+      currentSwitchMode = (mode === 'reload') ? 'reload' : 'restart';
+      const btn = document.getElementById('btn-switch-mode');
+      if (!btn) return;
+      if (currentSwitchMode === 'restart') {
+        btn.className = 'btn btn-mode-toggle btn-mode-restart';
+        btn.innerHTML = `${SWITCH_MODE_ICONS.restart}<span>Auto: Restart</span>`;
+        btn.title = 'When you click Switch, Antigravity restarts automatically (recommended). Click to switch to Ctrl+R.';
+      } else {
+        btn.className = 'btn btn-mode-toggle btn-mode-reload';
+        btn.innerHTML = `${SWITCH_MODE_ICONS.reload}<span>Auto: Ctrl+R</span>`;
+        btn.title = 'When you click Switch, Antigravity reloads via Ctrl+R. Click to switch to Auto: Restart.';
+      }
+    }
+
+    function updateLiveTimers() {
+      const pill = document.getElementById('live-freshness-pill');
+      if (pill && pill.style.display !== 'none') {
+        const ago = lastLiveMeta.fetchedAtMs ? formatTimeAgo(lastLiveMeta.fetchedAtMs) : '';
+        if (lastLiveMeta.connected && lastLiveMeta.liveQuota) {
+          pill.className = 'freshness-pill freshness-live';
+          pill.textContent = ago ? `● LIVE · ${ago}` : '● LIVE';
+          pill.title = lastLiveMeta.lsEmail ? `Connected to LS (${lastLiveMeta.lsEmail})` : 'Connected to Language Server';
+        } else {
+          pill.className = 'freshness-pill freshness-cached';
+          pill.textContent = ago ? `● Cached · ${ago}` : '● Cached';
+          pill.title = 'Showing cached profile snapshot';
+        }
+      }
+
+      let crossedZero = false;
+      document.querySelectorAll('[data-reset-time]').forEach(el => {
+        const rt = el.getAttribute('data-reset-time');
+        if (!rt) return;
+        const text = formatCountdown(rt);
+        const prefix = el.getAttribute('data-prefix') || '';
+        el.textContent = `${prefix}${text}`;
+        if (text === 'Reset' && el.getAttribute('data-was-active') === '1') {
+          el.setAttribute('data-was-active', '0');
+          crossedZero = true;
+        }
+      });
+
+      if (crossedZero && !resetTriggeredThisTick) {
+        resetTriggeredThisTick = true;
+        loadStatus({ force: true }).finally(() => { resetTriggeredThisTick = false; });
+      }
+    }
+
+    function reconcileActiveQuota(quota, fallbackProfile) {
+      const container = document.getElementById('active-quota-grid');
+      if (!container) return;
+
+      const buckets = [
+        { id: 'gemini-5h', label: 'Gemini (5h)', info: extractBucketInfo(quota, 'gemini-5h', fallbackProfile ? fallbackProfile.Gemini5h : null) },
+        { id: 'gemini-weekly', label: 'Gemini (Weekly)', info: extractBucketInfo(quota, 'gemini-weekly', fallbackProfile ? fallbackProfile.GeminiWeekly : null) },
+        { id: '3p-5h', label: 'Claude/GPT (5h)', info: extractBucketInfo(quota, '3p-5h', fallbackProfile ? fallbackProfile.Claude5h : null) },
+        { id: '3p-weekly', label: 'Claude/GPT (Weekly)', info: extractBucketInfo(quota, '3p-weekly', fallbackProfile ? fallbackProfile.ClaudeWeekly : null) }
+      ];
+
+      buckets.forEach(b => {
+        let card = container.querySelector(`.quota-card[data-bucket-id="${b.id}"]`);
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'quota-card';
+          card.setAttribute('data-bucket-id', b.id);
+          card.innerHTML = `
+            <div class="quota-card-label">
+              <span class="quota-label-text">${escapeHtml(b.label)}</span>
+              <span class="quota-val-text" style="font-weight:700; font-size:11px; font-variant-numeric:tabular-nums;"></span>
+            </div>
+            <div class="quota-bar-container">
+              <div class="quota-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="quota-submeta"></div>
+          `;
+          container.appendChild(card);
+        }
+
+        const val = b.info.val;
+        const barWidth = val === null ? 0 : Math.max(0, Math.min(100, b.info.exactVal ?? val));
+        const textClass = getQuotaTextClass(val);
+        const barClass = getQuotaBarClass(val);
+        const displayStr = formatPctDisplay(b.info);
+
+        card.title = b.info.description || b.label;
+
+        const valEl = card.querySelector('.quota-val-text');
+        if (valEl) {
+          valEl.className = `quota-val-text ${textClass}`;
+          if (valEl.textContent !== displayStr) valEl.textContent = displayStr;
+        }
+
+        const barEl = card.querySelector('.quota-bar-fill');
+        if (barEl) {
+          barEl.className = `quota-bar-fill ${barClass}`;
+          barEl.style.width = `${barWidth}%`;
+        }
+
+        const prev = prevActiveQuotas[b.id];
+        const changed = prev !== undefined && b.info.exactVal !== null && Math.abs(prev - b.info.exactVal) >= 0.05;
+        if (b.info.exactVal !== null) prevActiveQuotas[b.id] = b.info.exactVal;
+        if (changed) {
+          card.classList.remove('quota-flash');
+          void card.offsetWidth;
+          card.classList.add('quota-flash');
+        }
+
+        const subEl = card.querySelector('.quota-submeta');
+        if (subEl) {
+          const cd = b.info.resetTime ? formatCountdown(b.info.resetTime) : '';
+          const isFutureReset = Boolean(cd && cd !== 'Reset');
+          const subSig = `${b.info.resetTime || ''}|${b.info.autoReset ? 1 : 0}|${val === null ? 'na' : (val === 100 ? '100' : 'use')}`;
+          if (subEl.getAttribute('data-sub-sig') !== subSig) {
+            subEl.setAttribute('data-sub-sig', subSig);
+            if (b.info.resetTime) {
+              const label = b.info.autoReset ? 'Estimated reset' : (val === 100 ? 'Cycle active' : 'Resets in');
+              subEl.innerHTML = `<span>${label}</span><span class="quota-reset" data-reset-time="${escapeHtml(b.info.resetTime)}" data-prefix="⏱ " data-was-active="${isFutureReset ? '1' : '0'}">⏱ ${escapeHtml(cd)}</span>`;
+            } else {
+              subEl.innerHTML = `<span>${val === null ? 'No live quota' : 'Full capacity'}</span><span></span>`;
+            }
+          }
+        }
+      });
+    }
+
+    function createProfileCardNode(key) {
+      const item = document.createElement('div');
+      item.className = 'profile-item';
+      item.setAttribute('data-profile-key', key);
+      item.innerHTML = `
+        <div class="profile-top-row">
+          <div class="profile-left">
+            <img class="avatar-sm-img profile-avatar-img" src="" alt="" style="display:none;" />
+            <div class="avatar-sm-img profile-avatar-fallback" style="display:flex; align-items:center; justify-content:center; font-weight:700; color:white; font-size:11px;">?</div>
+            <div class="profile-details">
+              <div class="profile-name">
+                <span class="profile-display-text"></span>
+                <span class="chip-alias profile-alias-pill" style="display:none;"></span>
+                <span class="profile-plan-slot"></span>
+                <span class="profile-health-slot"></span>
+              </div>
+              <div class="profile-email">
+                <span class="profile-email-text"></span>
+                <span class="pool-fresh-tag"></span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-actions"></div>
+        </div>
+        <div class="pool-quota-grid">
+          <div class="pool-quota-cell" data-cell-id="gemini-5h">
+            <div class="pool-quota-header">
+              <span class="pool-quota-label">Gemini 5h<span class="pool-reset-slot"></span></span>
+              <span class="pool-quota-val"></span>
+            </div>
+            <div class="pool-quota-track"><div class="pool-quota-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="pool-quota-cell" data-cell-id="gemini-weekly">
+            <div class="pool-quota-header">
+              <span class="pool-quota-label">Weekly<span class="pool-reset-slot"></span></span>
+              <span class="pool-quota-val"></span>
+            </div>
+            <div class="pool-quota-track"><div class="pool-quota-fill" style="width: 0%;"></div></div>
+          </div>
+          <div class="pool-quota-cell" data-cell-id="3p-5h">
+            <div class="pool-quota-header">
+              <span class="pool-quota-label">Claude/3P</span>
+              <span class="pool-quota-val"></span>
+            </div>
+            <div class="pool-quota-track"><div class="pool-quota-fill" style="width: 0%;"></div></div>
+          </div>
+        </div>
+      `;
+      return item;
+    }
+
+    function updatePoolCell(card, cellId, info, baseTitle) {
+      const cell = card.querySelector(`.pool-quota-cell[data-cell-id="${cellId}"]`);
+      if (!cell) return;
+      cell.title = info.description || baseTitle;
+      const val = info.val;
+      const width = val === null ? 0 : Math.max(0, Math.min(100, info.exactVal ?? val));
+
+      const valEl = cell.querySelector('.pool-quota-val');
+      if (valEl) {
+        const displayStr = formatPctDisplay(info);
+        valEl.className = `pool-quota-val ${getQuotaTextClass(val)}`;
+        if (valEl.textContent !== displayStr) valEl.textContent = displayStr;
+      }
+
+      const barEl = cell.querySelector('.pool-quota-fill');
+      if (barEl) {
+        barEl.className = `pool-quota-fill ${getQuotaBarClass(val)}`;
+        barEl.style.width = `${width}%`;
+      }
+
+      const resetSlot = cell.querySelector('.pool-reset-slot');
+      if (resetSlot) {
+        const cd = info.resetTime ? formatCountdown(info.resetTime) : '';
+        const shouldShow = Boolean(info.resetTime && cd && cd !== 'Reset' && val !== null && val < 100);
+        const targetRt = shouldShow ? info.resetTime : '';
+        if (resetSlot.getAttribute('data-rt') !== targetRt) {
+          resetSlot.setAttribute('data-rt', targetRt);
+          resetSlot.innerHTML = shouldShow
+            ? `<span class="pool-reset-tag" data-reset-time="${escapeHtml(targetRt)}" data-prefix="⏱ " data-was-active="1">⏱ ${escapeHtml(cd)}</span>`
+            : '';
+        }
+      }
+    }
+
+    function renderProfilesList(profiles, data, isSignedOut, activeEmail) {
+      const profilesListEl = document.getElementById('profiles-list');
+      if (!profilesListEl) return;
+
+      if (profiles.length === 0) {
+        profilesListEl.innerHTML = `
+          <div style="text-align: center; color: var(--text-secondary); padding: 12px 0; font-size: 11px;">
+            No profiles saved yet. Use the quick box below to add your current account.
+          </div>
+        `;
+        return;
+      }
+
+      const validKeys = new Set(profiles.map(p => p.Name));
+      Array.from(profilesListEl.children).forEach(node => {
+        if (!node.classList.contains('profile-item') || !validKeys.has(node.getAttribute('data-profile-key'))) {
+          node.remove();
+        }
+      });
+
+      profiles.forEach((p, idx) => {
+        const key = p.Name;
+        const isActive = !isSignedOut && ((p.Active && p.Active.includes('ACTIVE')) || (p.Email && p.Email.toLowerCase() === activeEmail.toLowerCase()));
+        const displayName = p.GoogleName || p.Name || p.Email;
+        const initial = displayName ? displayName[0].toUpperCase() : '?';
+        const pic = p.Picture || '';
+        const plan = (p.Plan || p.plan || 'Free').trim();
+        const health = computeAccountHealth(p, isActive);
+
+        let item = Array.from(profilesListEl.children).find(el => el.getAttribute('data-profile-key') === key);
+        if (!item) {
+          item = createProfileCardNode(key);
+        }
+
+        // Maintain exact list ordering without tearing down existing nodes
+        if (profilesListEl.children[idx] !== item) {
+          profilesListEl.insertBefore(item, profilesListEl.children[idx] || null);
+        }
+
+        item.classList.toggle('is-active', isActive);
+        item.classList.toggle('is-cooldown', health.kind === 'cooldown');
+
+        // Avatar reconciliation (only touch img.src if changed to avoid image reload flicker)
+        const imgEl = item.querySelector('.profile-avatar-img');
+        const fbEl = item.querySelector('.profile-avatar-fallback');
+        if (fbEl) {
+          fbEl.style.background = getAvatarGradient(displayName);
+          fbEl.textContent = initial;
+        }
+        if (imgEl && fbEl) {
+          if (pic) {
+            if (imgEl.getAttribute('data-src') !== pic) {
+              imgEl.setAttribute('data-src', pic);
+              imgEl.onerror = () => {
+                imgEl.style.display = 'none';
+                fbEl.style.display = 'flex';
+              };
+              imgEl.onload = () => {
+                imgEl.style.display = 'block';
+                fbEl.style.display = 'none';
+              };
+              imgEl.src = pic;
+            }
+          } else {
+            imgEl.removeAttribute('data-src');
+            imgEl.style.display = 'none';
+            fbEl.style.display = 'flex';
+          }
+        }
+
+        const nameEl = item.querySelector('.profile-display-text');
+        if (nameEl && nameEl.textContent !== displayName) {
+          nameEl.textContent = displayName;
+        }
+
+        const aliasEl = item.querySelector('.profile-alias-pill');
+        if (aliasEl) {
+          const showAlias = Boolean(p.Name && p.Name.toLowerCase() !== displayName.toLowerCase());
+          if (showAlias) {
+            aliasEl.textContent = p.Name;
+            aliasEl.style.display = 'inline-flex';
+          } else {
+            aliasEl.style.display = 'none';
+          }
+        }
+
+        const planSlot = item.querySelector('.profile-plan-slot');
+        if (planSlot && planSlot.getAttribute('data-plan-val') !== plan) {
+          planSlot.setAttribute('data-plan-val', plan);
+          planSlot.innerHTML = getPlanChipHtml(plan);
+        }
+
+        const healthSlot = item.querySelector('.profile-health-slot');
+        if (healthSlot) {
+          const showHealth = !isActive || health.kind === 'cooldown' || health.kind === 'low';
+          const healthSig = showHealth ? `${health.kind}|${health.resetTime || ''}` : 'none';
+          if (healthSlot.getAttribute('data-health-sig') !== healthSig) {
+            healthSlot.setAttribute('data-health-sig', healthSig);
+            healthSlot.innerHTML = showHealth ? getHealthChipHtml(health) : '';
+          }
+        }
+
+        const emailTextEl = item.querySelector('.profile-email-text');
+        const targetEmailText = p.Email || 'Email pending sync';
+        if (emailTextEl && emailTextEl.textContent !== targetEmailText) {
+          emailTextEl.textContent = targetEmailText;
+        }
+
+        const freshEl = item.querySelector('.pool-fresh-tag');
+        if (freshEl) {
+          if (p.isLsAuthenticated && data.live_quota) {
+            freshEl.className = 'pool-fresh-tag pool-fresh-live';
+            freshEl.textContent = '● Live';
+          } else if (p.QuotaUpdatedAt) {
+            freshEl.className = 'pool-fresh-tag';
+            freshEl.textContent = `· ${formatTimeAgo(p.QuotaUpdatedAt)}`;
+          } else {
+            freshEl.className = 'pool-fresh-tag';
+            freshEl.textContent = '· No snapshot';
+          }
+        }
+
+        // Actions slot: never rebuild while switching or when active state has not changed
+        const actionsEl = item.querySelector('.profile-actions');
+        const targetActionState = isActive ? 'active' : 'idle';
+        if (actionsEl && !isSwitching && actionsEl.getAttribute('data-action-state') !== targetActionState) {
+          actionsEl.setAttribute('data-action-state', targetActionState);
+          actionsEl.innerHTML = isActive
+            ? `<span class="chip-status chip-status-active"><span class="status-dot-pulse"></span><span>Active</span></span>`
+            : `
+              <button class="btn btn-switch btn-sm" data-name="${escapeHtml(p.Name)}" title="Switch active account to ${escapeHtml(p.GoogleName || p.Name)}">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 5h18"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 19H3"></path>
+                </svg>
+                <span>Switch</span>
+              </button>
+              <button class="btn btn-delete btn-sm" data-name="${escapeHtml(p.Name)}" title="Delete profile">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            `;
+        }
+
+        const qObj = p.Quota || p.quota;
+        updatePoolCell(item, 'gemini-5h', extractBucketInfo(qObj, 'gemini-5h', p.Gemini5h), 'Gemini 5h quota');
+        updatePoolCell(item, 'gemini-weekly', extractBucketInfo(qObj, 'gemini-weekly', p.GeminiWeekly), 'Gemini Weekly quota');
+        updatePoolCell(item, '3p-5h', extractBucketInfo(qObj, '3p-5h', p.Claude5h), 'Claude/3P quota');
+      });
+    }
+
+    let currentActiveEmail = '';
+
+    async function loadStatus(opts = {}) {
+      if (isLoadingStatus && !opts.force) return;
+      isLoadingStatus = true;
+
+      const emailEl = document.getElementById('active-email');
+      const googleNameEl = document.getElementById('active-google-name');
+      const avatarImgEl = document.getElementById('active-avatar-img');
+      const avatarFallbackEl = document.getElementById('active-avatar-fallback');
+      const profilePillEl = document.getElementById('active-profile-pill');
+      const planChipEl = document.getElementById('active-plan-chip');
+      const activeHealthEl = document.getElementById('active-health-chip');
+      const statusBadgeEl = document.getElementById('active-status-badge');
+      const freshnessPillEl = document.getElementById('live-freshness-pill');
+      const mismatchBannerEl = document.getElementById('session-mismatch-banner');
+      const mismatchTextEl = document.getElementById('session-mismatch-text');
+      const quotaContainerEl = document.getElementById('active-quota-container');
+      const countBadgeEl = document.getElementById('profiles-count-badge');
+
+      try {
+        const res = await fetchApi('/api/status');
+        const data = await res.json();
+
+        if (!data || !data.success) {
+          emailEl.textContent = 'Failed to load status';
+          return;
+        }
+
+        if (data.switch_mode) {
+          updateSwitchModeButton(data.switch_mode);
+        }
+
+        const active = data.active || {};
+        const profiles = data.profiles || [];
+        const isSignedOut = Boolean(active.signed_out || !active.email);
+        currentActiveEmail = isSignedOut ? '' : (active.email || '');
+        const activeEmail = isSignedOut ? 'No active account' : active.email;
+        const activeProfileName = active.profile_name || '';
+
+        const fetchedAtMs = data.quota_fetched_at ? Date.parse(data.quota_fetched_at) : (active.quota_updated_at ? Date.parse(active.quota_updated_at) : 0);
+        lastLiveMeta = {
+          connected: Boolean(data.ls_connected),
+          liveQuota: Boolean(data.live_quota),
+          fetchedAtMs: Number.isNaN(fetchedAtMs) ? 0 : fetchedAtMs,
+          lsEmail: data.ls_email || ''
+        };
+
+        if (freshnessPillEl) {
+          freshnessPillEl.style.display = isSignedOut ? 'none' : 'inline-flex';
+        }
+
+        if (mismatchBannerEl) {
+          if (data.session_mismatch && data.ls_email) {
+            mismatchBannerEl.style.display = 'flex';
+            if (mismatchTextEl) {
+              const targetLabel = activeEmail && activeEmail !== 'No active account' ? activeEmail : (activeProfileName || 'selected account');
+              mismatchTextEl.innerHTML = `Antigravity LS is still signed into <strong>${escapeHtml(data.ls_email)}</strong>. Restart Antigravity to switch to <strong>${escapeHtml(targetLabel)}</strong>.`;
+            }
+          } else {
+            mismatchBannerEl.style.display = 'none';
+          }
+        }
+
+        if (countBadgeEl) {
+          countBadgeEl.textContent = profiles.length;
+        }
+
+        const activeProfileObj = isSignedOut
+          ? null
+          : profiles.find(p =>
+              (p.Active && p.Active.includes('ACTIVE')) ||
+              (activeProfileName && p.Name === activeProfileName) ||
+              (p.Email && p.Email.toLowerCase() === activeEmail.toLowerCase())
+            );
+        const googleName = isSignedOut
+          ? 'Not Signed In'
+          : ((activeProfileObj && activeProfileObj.GoogleName) ? activeProfileObj.GoogleName : (active.google_name || activeProfileName || activeEmail.split('@')[0]));
+        const picture = isSignedOut
+          ? null
+          : ((activeProfileObj && activeProfileObj.Picture) ? activeProfileObj.Picture : active.picture);
+
+        googleNameEl.textContent = googleName;
+        emailEl.textContent = isSignedOut ? 'Sign in via main Antigravity window, or switch below' : activeEmail;
+
+        if (statusBadgeEl) {
+          if (isSignedOut) {
+            statusBadgeEl.className = 'chip-status chip-status-signedout';
+            statusBadgeEl.textContent = 'Signed Out';
+          } else {
+            statusBadgeEl.className = 'chip-status chip-status-active';
+            statusBadgeEl.innerHTML = '<span class="status-dot-pulse"></span><span>In Use</span>';
+          }
+        }
+
+        if (picture) {
+          if (avatarImgEl.getAttribute('data-src') !== picture) {
+            avatarImgEl.setAttribute('data-src', picture);
+            avatarImgEl.onerror = () => {
+              avatarImgEl.style.display = 'none';
+              avatarFallbackEl.style.display = 'flex';
+              avatarFallbackEl.style.background = getAvatarGradient(googleName);
+              avatarFallbackEl.textContent = googleName ? googleName[0].toUpperCase() : '?';
+            };
+            avatarImgEl.onload = () => {
+              avatarImgEl.style.display = 'block';
+              avatarFallbackEl.style.display = 'none';
+            };
+            avatarImgEl.src = picture;
+          }
+        } else {
+          avatarImgEl.removeAttribute('data-src');
+          avatarImgEl.style.display = 'none';
+          avatarFallbackEl.style.display = 'flex';
+          avatarFallbackEl.style.background = isSignedOut ? 'rgba(148, 163, 184, 0.2)' : getAvatarGradient(googleName);
+          avatarFallbackEl.textContent = isSignedOut ? '?' : (googleName ? googleName[0].toUpperCase() : '?');
+        }
+
+        if (!isSignedOut && activeProfileName && activeProfileName.toLowerCase() !== googleName.toLowerCase()) {
+          profilePillEl.textContent = activeProfileName;
+          profilePillEl.style.display = 'inline-flex';
+        } else {
+          profilePillEl.style.display = 'none';
+        }
+
+        if (planChipEl) {
+          if (isSignedOut) {
+            planChipEl.removeAttribute('data-plan-val');
+            planChipEl.innerHTML = '';
+          } else {
+            const activePlan = (activeProfileObj ? (activeProfileObj.Plan || activeProfileObj.plan) : (active.plan || 'Free')).trim();
+            if (planChipEl.getAttribute('data-plan-val') !== activePlan) {
+              planChipEl.setAttribute('data-plan-val', activePlan);
+              planChipEl.innerHTML = getPlanChipHtml(activePlan);
+            }
+          }
+        }
+
+        const activeQuotaObj = (activeProfileObj && activeProfileObj.Quota) || active.Quota || active.quota || null;
+        if (activeHealthEl) {
+          if (isSignedOut) {
+            activeHealthEl.removeAttribute('data-health-sig');
+            activeHealthEl.innerHTML = '';
+          } else {
+            const heroHealth = computeAccountHealth({ Quota: activeQuotaObj, ...(activeProfileObj || {}) }, true);
+            const showHeroWarning = (heroHealth.kind === 'cooldown' || heroHealth.kind === 'low');
+            const sig = showHeroWarning ? `${heroHealth.kind}|${heroHealth.resetTime || ''}` : 'none';
+            if (activeHealthEl.getAttribute('data-health-sig') !== sig) {
+              activeHealthEl.setAttribute('data-health-sig', sig);
+              activeHealthEl.innerHTML = showHeroWarning ? getHealthChipHtml(heroHealth) : '';
+            }
+          }
+        }
+
+        if (quotaContainerEl) {
+          quotaContainerEl.style.display = isSignedOut ? 'none' : 'flex';
+        }
+        if (!isSignedOut) {
+          reconcileActiveQuota(activeQuotaObj, activeProfileObj);
+        }
+
+        const isSavedInPool = !isSignedOut && profiles.some(p => p.Email && p.Email.toLowerCase() === activeEmail.toLowerCase());
+        const detectedBanner = document.getElementById('detected-account-banner');
+        const detectedText = document.getElementById('detected-account-text');
+        const quickAddBtn = document.getElementById('btn-quick-add-detected');
+
+        if (detectedBanner) {
+          if (!isSignedOut && !isSavedInPool && activeEmail && !activeEmail.includes('...')) {
+            detectedBanner.style.display = 'flex';
+            if (detectedText) {
+              detectedText.textContent = `${activeEmail} (${googleName})`;
+            }
+            if (quickAddBtn && !quickAddBtn.getAttribute('data-bound')) {
+              quickAddBtn.setAttribute('data-bound', '1');
+              quickAddBtn.onclick = async () => {
+                quickAddBtn.disabled = true;
+                quickAddBtn.textContent = 'Saving...';
+                try {
+                  const sRes = await fetchApi('/api/save', {
+                    method: 'POST',
+                    body: JSON.stringify({ name: googleNameEl.textContent || '' })
+                  });
+                  const sData = await sRes.json();
+                  if (sData && sData.success) {
+                    showToast(`Added '${googleNameEl.textContent || currentActiveEmail}' to your pool!`);
+                    detectedBanner.style.display = 'none';
+                    await loadStatus({ force: true });
+                  } else {
+                    showToast('Save failed: ' + (sData?.error || 'Unknown error'));
+                  }
+                } catch (err) {
+                  showToast('Error saving: ' + err.message);
+                } finally {
+                  quickAddBtn.disabled = false;
+                  quickAddBtn.textContent = '+ Add to Pool';
+                }
+              };
+            }
+          } else {
+            detectedBanner.style.display = 'none';
+          }
+        }
+
+        renderProfilesList(profiles, data, isSignedOut, activeEmail);
+      } catch (err) {
+        console.error('Failed to load status:', err);
+        emailEl.textContent = 'Error loading status';
+      } finally {
+        isLoadingStatus = false;
+        updateLiveTimers();
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (document.documentElement) {
+        document.documentElement.style.setProperty('background', '#0b0e16', 'important');
+        document.documentElement.style.setProperty('background-color', '#0b0e16', 'important');
+        document.documentElement.style.setProperty('--background', '#0b0e16', 'important');
+        document.documentElement.style.setProperty('--foreground', '#f0f4f8', 'important');
+        document.documentElement.style.setProperty('--card-bg', '#131826', 'important');
+        document.documentElement.style.setProperty('--text-primary', '#f0f4f8', 'important');
+      }
+      if (document.body) {
+        document.body.style.setProperty('background', '#0b0e16', 'important');
+        document.body.style.setProperty('background-color', '#0b0e16', 'important');
+        document.body.style.setProperty('color', '#f0f4f8', 'important');
+      }
+
+      const modalEl = document.getElementById('delete-modal-backdrop');
+      const cancelBtn = document.getElementById('btn-cancel-delete');
+      const confirmBtn = document.getElementById('btn-confirm-delete');
+      const signInBtn = document.getElementById('btn-request-sign-in');
+      const signInModal = document.getElementById('signin-modal-backdrop');
+      const signInCurrentEmailEl = document.getElementById('signin-current-email');
+      const cancelSignInBtn = document.getElementById('btn-cancel-signin');
+      const confirmSignInBtn = document.getElementById('btn-confirm-signin');
+
+      if (cancelBtn && modalEl) {
+        cancelBtn.onclick = () => {
+          modalEl.style.display = 'none';
+          delete modalEl.dataset.profileName;
+        };
+      }
+
+      if (modalEl) {
+        modalEl.onclick = (e) => {
+          if (e.target === modalEl) {
+            modalEl.style.display = 'none';
+            delete modalEl.dataset.profileName;
+          }
+        };
+      }
+
+      if (confirmBtn && modalEl) {
+        confirmBtn.onclick = async () => {
+          const nameToDelete = modalEl.dataset.profileName;
+          if (!nameToDelete) return;
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Deleting...';
+          try {
+            const delRes = await fetchApi('/api/delete', {
+              method: 'POST',
+              body: JSON.stringify({ name: nameToDelete })
+            });
+            const resJson = await delRes.json();
+            if (resJson && resJson.success) {
+              modalEl.style.display = 'none';
+              showToast(`Deleted profile '${nameToDelete}'.`);
+              await loadStatus({ force: true });
+            } else {
+              showToast('Delete failed: ' + (resJson?.error || 'Unknown error'));
+            }
+          } catch (err) {
+            showToast('Error deleting profile: ' + err.message);
+          } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Delete Profile';
+            modalEl.style.display = 'none';
+            delete modalEl.dataset.profileName;
+          }
+        };
+      }
+
+      // Single delegated listener on #profiles-list for Switch & Delete (zero lost clicks during polls)
+      const profilesListEl = document.getElementById('profiles-list');
+      if (profilesListEl) {
+        profilesListEl.addEventListener('click', async (e) => {
+          const switchBtn = e.target.closest('.btn-switch');
+          if (switchBtn) {
+            if (switchBtn.disabled) return;
+            const name = switchBtn.getAttribute('data-name');
+            if (!name) return;
+
+            isSwitching = true;
+            document.querySelectorAll('.btn-switch').forEach(b => { b.disabled = true; });
+            switchBtn.innerHTML = `
+              <svg class="spin" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="6"></line>
+                <line x1="12" y1="18" x2="12" y2="22"></line>
+                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                <line x1="2" y1="12" x2="6" y2="12"></line>
+                <line x1="18" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+              </svg>
+              <span>Switching...</span>
+            `;
+
+            try {
+              const switchRes = await fetchApi('/api/switch', {
+                method: 'POST',
+                body: JSON.stringify({ name, mode: currentSwitchMode })
+              });
+              const resJson = await switchRes.json();
+              if (resJson && resJson.success) {
+                const refreshMode = resJson.refresh_mode || currentSwitchMode || 'restart';
+                switchBtn.classList.add('btn-switch-success');
+                switchBtn.innerHTML = `
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>${refreshMode === 'restart' ? 'Restarting...' : 'Reloading...'}</span>
+                `;
+                if (refreshMode === 'restart') {
+                  showToast(`Switched to '${name}'! Restarting Antigravity...`);
+                  setTimeout(() => { isSwitching = false; loadStatus({ force: true }); }, 8000);
+                } else {
+                  showToast(`Switched to '${name}'! Reloading Antigravity...`);
+                  triggerAutoReload();
+                  isSwitching = false;
+                  setTimeout(() => { loadStatus({ force: true }); }, 1500);
+                  setTimeout(() => { loadStatus({ force: true }); }, 3500);
+                }
+              } else {
+                isSwitching = false;
+                showToast('Switch failed: ' + (resJson?.error || 'Unknown error'));
+                document.querySelectorAll('.btn-switch').forEach(b => { b.disabled = false; });
+                loadStatus({ force: true });
+              }
+            } catch (err) {
+              isSwitching = false;
+              showToast('Error switching account: ' + err.message);
+              document.querySelectorAll('.btn-switch').forEach(b => { b.disabled = false; });
+              loadStatus({ force: true });
+            }
+            return;
+          }
+
+          const deleteBtn = e.target.closest('.btn-delete');
+          if (deleteBtn) {
+            const name = deleteBtn.getAttribute('data-name');
+            if (!name) return;
+            const targetNameEl = document.getElementById('delete-profile-target-name');
+            if (modalEl && targetNameEl) {
+              modalEl.dataset.profileName = name;
+              targetNameEl.textContent = name;
+              modalEl.style.display = 'flex';
+            }
+          }
+        });
+      }
+
+      loadStatus({ force: true });
+
+      setInterval(() => {
+        if (!document.hidden && !isLoadingStatus && !isSwitching) {
+          loadStatus();
+        }
+      }, 3000);
+
+      setInterval(() => {
+        updateLiveTimers();
+      }, 1000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isSwitching) {
+          loadStatus({ force: true });
+        }
+      });
+
+      const modeBtn = document.getElementById('btn-switch-mode');
+      if (modeBtn) {
+        modeBtn.addEventListener('click', async () => {
+          const nextMode = currentSwitchMode === 'restart' ? 'reload' : 'restart';
+          updateSwitchModeButton(nextMode);
+          try {
+            const res = await fetchApi('/api/settings', {
+              method: 'POST',
+              body: JSON.stringify({ switch_mode: nextMode })
+            });
+            const data = await res.json();
+            if (data && data.success) {
+              showToast(nextMode === 'restart'
+                ? 'Switch mode: Full Antigravity Restart'
+                : 'Switch mode: Fast Ctrl+R Reload');
+            } else {
+              showToast('Failed to save mode: ' + (data?.error || 'Unknown error'));
+            }
+          } catch (err) {
+            showToast('Error saving mode: ' + err.message);
+          }
+        });
+      }
+
+      const restartNowBtn = document.getElementById('btn-restart-now');
+      if (restartNowBtn) {
+        restartNowBtn.addEventListener('click', async () => {
+          restartNowBtn.disabled = true;
+          restartNowBtn.textContent = 'Restarting...';
+          isSwitching = true;
+          showToast('Restarting Antigravity to apply switched session...');
+          try {
+            await fetchApi('/api/restart', { method: 'POST' });
+          } catch (err) {
+            isSwitching = false;
+            restartNowBtn.disabled = false;
+            restartNowBtn.textContent = 'Restart Now';
+            showToast('Restart error: ' + err.message);
+          }
+        });
+      }
+
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-refresh');
+        const svg = btn ? btn.querySelector('svg') : null;
+        if (svg) svg.classList.add('spin');
+        try {
+          await loadStatus({ force: true, showFeedback: true });
+          showToast('Live data refreshed');
+        } finally {
+          if (svg) svg.classList.remove('spin');
+        }
+      });
+
+      const syncBtn = document.getElementById('btn-sync-all-quotas');
+      if (syncBtn) {
+        syncBtn.addEventListener('click', async () => {
+          const icon = document.getElementById('sync-icon');
+          syncBtn.disabled = true;
+          if (icon) icon.classList.add('spin');
+          showToast('Syncing live quotas & reset timers...');
+
+          try {
+            const res = await fetchApi('/api/sync-quotas', { method: 'POST' });
+            const data = await res.json();
+            if (data && data.success) {
+              showToast('Quotas synced!');
+              await loadStatus({ force: true });
+            } else {
+              showToast('Sync error: ' + (data?.error || 'Unknown error'));
+            }
+          } catch (err) {
+            showToast('Error syncing quotas: ' + err.message);
+          } finally {
+            syncBtn.disabled = false;
+            if (icon) icon.classList.remove('spin');
+          }
+        });
+      }
+
+      const saveCurrentBtn = document.getElementById('btn-save-current');
+      const newProfileInput = document.getElementById('new-profile-name');
+
+      saveCurrentBtn.addEventListener('click', async () => {
+        const name = newProfileInput.value.trim();
+        try {
+          const res = await fetchApi('/api/save', {
+            method: 'POST',
+            body: JSON.stringify({ name })
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            showToast('Saved current Google account to pool!');
+            newProfileInput.value = '';
+            await loadStatus({ force: true });
+          } else {
+            showToast('Save failed: ' + (data?.error || 'Unknown error'));
+          }
+        } catch (err) {
+          showToast('Error saving profile: ' + err.message);
+        }
+      });
+
+      if (newProfileInput) {
+        newProfileInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveCurrentBtn.click();
+          }
+        });
+      }
+
+      if (signInBtn && signInModal) {
+        signInBtn.addEventListener('click', () => {
+          if (signInCurrentEmailEl) {
+            signInCurrentEmailEl.textContent = currentActiveEmail || 'none — already signed out';
+          }
+          signInModal.style.display = 'flex';
+        });
+      }
+
+      if (cancelSignInBtn && signInModal) {
+        cancelSignInBtn.onclick = () => {
+          signInModal.style.display = 'none';
+        };
+      }
+
+      if (signInModal) {
+        signInModal.onclick = (e) => {
+          if (e.target === signInModal) {
+            signInModal.style.display = 'none';
+          }
+        };
+      }
+
+      if (confirmSignInBtn && signInModal) {
+        confirmSignInBtn.onclick = async () => {
+          confirmSignInBtn.disabled = true;
+          confirmSignInBtn.textContent = 'Preparing...';
+          try {
+            const res = await fetchApi('/api/prepare-signin', {
+              method: 'POST',
+              body: JSON.stringify({ mode: currentSwitchMode })
+            });
+            if (res.status === 404) {
+              signInModal.style.display = 'none';
+              showToast('Sidecar needs reload — click Refresh or restart Antigravity.');
+              return;
+            }
+            const data = await res.json();
+            if (data && data.success) {
+              signInModal.style.display = 'none';
+              const refreshMode = data.refresh_mode || currentSwitchMode || 'restart';
+              if (refreshMode === 'restart') {
+                isSwitching = true;
+                showToast('Session cleared — restarting Antigravity for Sign-In...');
+              } else {
+                showToast('Opening Google Sign-In... Complete login, then click + Add to Pool.');
+                triggerAutoReload();
+                await loadStatus({ force: true });
+                setTimeout(() => { loadStatus({ force: true }); }, 3500);
+              }
+            } else {
+              signInModal.style.display = 'none';
+              showToast('Sign-in prep failed: ' + (data?.error || 'Unknown error'));
+            }
+          } catch (err) {
+            signInModal.style.display = 'none';
+            showToast('Error preparing sign-in: ' + err.message);
+          } finally {
+            confirmSignInBtn.disabled = false;
+            confirmSignInBtn.textContent = 'Open Sign-In Screen';
+          }
+        };
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modalEl && modalEl.style.display !== 'none') {
+            modalEl.style.display = 'none';
+            delete modalEl.dataset.profileName;
+          }
+          if (signInModal && signInModal.style.display !== 'none') {
+            signInModal.style.display = 'none';
+          }
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        if (!isSwitching) {
+          loadStatus({ force: true });
+        }
+      });
+
+      document.getElementById('btn-rotate-next').addEventListener('click', async () => {
+        try {
+          isSwitching = true;
+          const res = await fetchApi('/api/next', {
+            method: 'POST',
+            body: JSON.stringify({ mode: currentSwitchMode })
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            const refreshMode = data.refresh_mode || currentSwitchMode || 'restart';
+            if (refreshMode === 'restart') {
+              showToast('Rotated to next account! Restarting Antigravity...');
+              setTimeout(() => { isSwitching = false; loadStatus({ force: true }); }, 8000);
+            } else {
+              showToast('Rotated to next account! Reloading Antigravity...');
+              triggerAutoReload();
+              isSwitching = false;
+              await loadStatus({ force: true });
+              setTimeout(() => { loadStatus({ force: true }); }, 2000);
+            }
+          } else {
+            isSwitching = false;
+            showToast('Rotation failed: ' + (data?.error || 'Add at least 2 profiles to rotate.'));
+          }
+        } catch (err) {
+          isSwitching = false;
+          showToast('Error rotating account: ' + err.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "account-switcher-startup-pin": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& (Join-Path $env:USERPROFILE '.gemini\\config\\plugins\\account-switcher\\scripts\\pin-tab.ps1')\""
+      }
+    ]
+  }
+}

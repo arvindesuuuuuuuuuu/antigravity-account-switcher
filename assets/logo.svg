@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A73E8" />
+      <stop offset="50%" stop-color="#4285F4" />
+      <stop offset="100%" stop-color="#7C4DFF" />
+    </linearGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E8EAED" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bgGrad)" />
+  <!-- User Profile Icon 1 -->
+  <circle cx="50" cy="46" r="16" fill="url(#iconGrad)" />
+  <path d="M26 84 C26 70 38 66 50 66 C62 66 74 70 74 84" fill="none" stroke="url(#iconGrad)" stroke-width="6" stroke-linecap="round" />
+  <!-- Switch Arrows -->
+  <path d="M78 40 L96 40 L88 32 M96 40 L88 48" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M96 64 L78 64 L86 56 M78 64 L86 72" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Secondary User Dot -->
+  <circle cx="92" cy="82" r="8" fill="#FFFFFF" opacity="0.9" />
+</svg>

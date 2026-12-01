@@ -1,0 +1,15 @@
+# Never commit credentials or profile backups
+profiles.json
+profiles_backup*.json
+*.env
+.env*
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Dependencies & OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

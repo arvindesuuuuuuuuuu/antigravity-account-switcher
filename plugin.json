@@ -1,0 +1,8 @@
+{
+  "name": "account-switcher",
+  "displayName": "Antigravity Account Switcher",
+  "version": "1.0.0",
+  "description": "Multi-account profile manager for Google Antigravity. Save, list, rotate, and switch accounts to bypass rate limits or separate work and personal sessions.",
+  "author": "Antigravity Community",
+  "logo": "assets/logo.svg"
+}
