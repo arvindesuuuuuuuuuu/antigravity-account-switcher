@@ -341,12 +341,14 @@ def invoke_reload(dry_run: bool = False) -> dict:
         return {"Success": False, "Hwnd": 0, "Title": "", "ForegroundVerified": False, "DryRun": dry_run, "Error": str(exc)}
 
 
-def invoke_restart(email: str = "", delay_ms: int = 700, dry_run: bool = False) -> dict:
+def invoke_restart(email: str = "", delay_ms: int = 700, dry_run: bool = False, clear_last_login: bool = False) -> dict:
     restart_script = Path(__file__).resolve().parent / "restart-antigravity.py"
     if not restart_script.exists():
         return {"status": "error", "message": f"restart-antigravity.py not found at {restart_script}"}
     cmd = [sys.executable, str(restart_script), "--delay-ms", str(delay_ms)]
-    if email.strip():
+    if clear_last_login:
+        cmd.append("--clear-last-login")
+    elif email.strip():
         cmd += ["--last-login-email", email.strip()]
     if dry_run:
         cmd.append("--dry-run")
@@ -355,9 +357,59 @@ def invoke_restart(email: str = "", delay_ms: int = 700, dry_run: bool = False) 
             return json.loads(out)
         except Exception as exc:
             return {"status": "error", "message": str(exc)}
+    spawn_env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("SNAP")
+        and k
+        not in {
+            "ELECTRON_RUN_AS_NODE",
+            "NODE_OPTIONS",
+            "NODE_PATH",
+            "ANTIGRAVITY_LS_ADDRESS",
+            "ANTIGRAVITY_CSRF_TOKEN",
+            "GIO_LAUNCHED_DESKTOP_FILE",
+            "GIO_LAUNCHED_DESKTOP_FILE_PID",
+        }
+    }
     try:
+        systemd_run = shutil.which("systemd-run")
+        if systemd_run:
+            sd_cmd = [
+                systemd_run,
+                "--user",
+                "--no-block",
+                "--collect",
+                f"--unit=antigravity-restart-helper-{int(time.time() * 1000)}",
+            ]
+            for key in (
+                "HOME",
+                "PATH",
+                "DISPLAY",
+                "WAYLAND_DISPLAY",
+                "XDG_RUNTIME_DIR",
+                "DBUS_SESSION_BUS_ADDRESS",
+                "XDG_CURRENT_DESKTOP",
+                "XDG_SESSION_TYPE",
+                "XDG_DATA_DIRS",
+            ):
+                val = spawn_env.get(key)
+                if val:
+                    sd_cmd.append(f"--setenv={key}={val}")
+            sd_cmd.extend(cmd)
+            res = subprocess.run(
+                sd_cmd,
+                env=spawn_env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            if res.returncode == 0:
+                return {"status": "restarting", "detached": True, "systemd": True, "email": email}
         subprocess.Popen(
             cmd,
+            env=spawn_env,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -752,7 +804,8 @@ def main():
             live = get_live_session()
             if live and live.get("email"):
                 active_email = live["email"]
-        res = invoke_restart(active_email, dry_run=opts.dry_run)
+        clear_login = not bool(active_email.strip())
+        res = invoke_restart(active_email, dry_run=opts.dry_run, clear_last_login=clear_login)
         print(json.dumps(res, indent=2) if opts.json else f"Antigravity restart invoked ({json.dumps(res)})")
         return 0
 
@@ -851,12 +904,13 @@ def main():
         set_app_storage_login_username("")
 
         db = load_profiles_db()
-        mode = "restart" if opts.restart else ((db.get("settings") or {}).get("switch_mode") or "restart")
+        db["active_profile"] = ""
+        save_profiles_db(db)
+
+        # Sign-In onboarding on Antigravity requires restarting with cleared credentials.
+        mode = "restart"
         if not opts.no_reload:
-            if mode == "restart":
-                invoke_restart(dry_run=opts.dry_run)
-            else:
-                invoke_reload(dry_run=opts.dry_run)
+            invoke_restart(dry_run=opts.dry_run, clear_last_login=True)
 
         if opts.json:
             print(json.dumps({

@@ -642,9 +642,9 @@ app.api('/api/next', async (data) => {
   }
 });
 
-app.api('/api/prepare-signin', async (data) => {
+app.api('/api/prepare-signin', async () => {
   try {
-    const mode = getEffectiveSwitchMode(data);
+    const mode = 'restart';
     const result = await runPs('prepare-signin', '', ['-NoReload']);
     triggerPostSwitchRefresh(mode);
     return { success: true, result, refresh_mode: mode };

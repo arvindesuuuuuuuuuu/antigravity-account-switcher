@@ -107,10 +107,93 @@ def resolve_cdp_relaunch_flag(procs) -> str:
     return ""
 
 
+def build_clean_gui_env() -> dict:
+    drop_exact = {
+        "ELECTRON_RUN_AS_NODE",
+        "NODE_OPTIONS",
+        "NODE_PATH",
+        "VSCODE_IPC_HOOK",
+        "VSCODE_PID",
+        "ANTIGRAVITY_LS_ADDRESS",
+        "ANTIGRAVITY_CSRF_TOKEN",
+        "GIO_LAUNCHED_DESKTOP_FILE",
+        "GIO_LAUNCHED_DESKTOP_FILE_PID",
+    }
+    return {
+        k: v
+        for k, v in os.environ.items()
+        if k not in drop_exact and not k.startswith("SNAP")
+    }
+
+
+def write_restart_log(line: str):
+    try:
+        log_path = Path.home() / ".gemini" / "config" / "account-switcher" / "restart.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        if log_path.exists() and log_path.stat().st_size > 262144:
+            log_path.write_text("", encoding="utf-8")
+        ts = time.strftime("%Y-%m-%d %H:%M:%S")
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(f"[{ts}] {line}\n")
+    except OSError:
+        pass
+
+
+def relaunch_antigravity(launch_cmd: list[str], clean_env: dict):
+    systemd_run = shutil.which("systemd-run")
+    if systemd_run:
+        unit = f"antigravity-relaunch-{int(time.time() * 1000)}"
+        sd_cmd = [systemd_run, "--user", "--no-block", "--collect", f"--unit={unit}"]
+        for key in (
+            "HOME",
+            "PATH",
+            "DISPLAY",
+            "WAYLAND_DISPLAY",
+            "XDG_RUNTIME_DIR",
+            "DBUS_SESSION_BUS_ADDRESS",
+            "XDG_CURRENT_DESKTOP",
+            "XDG_SESSION_TYPE",
+            "XDG_DATA_DIRS",
+            "QT_IM_MODULE",
+            "QT_IM_MODULES",
+        ):
+            val = clean_env.get(key)
+            if val:
+                sd_cmd.append(f"--setenv={key}={val}")
+        sd_cmd.extend(launch_cmd)
+        try:
+            res = subprocess.run(
+                sd_cmd,
+                env=clean_env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                check=False,
+            )
+            if res.returncode == 0:
+                write_restart_log(f"launched via systemd-run unit={unit} cmd={' '.join(launch_cmd)}")
+                return
+            write_restart_log(f"systemd-run failed rc={res.returncode}: {(res.stderr or res.stdout).strip()}")
+        except Exception as exc:
+            write_restart_log(f"systemd-run exception: {exc}")
+
+    subprocess.Popen(
+        launch_cmd,
+        env=clean_env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    write_restart_log(f"launched via Popen cmd={' '.join(launch_cmd)}")
+
+
 def main():
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--exe-path", "-ExePath", default="")
     parser.add_argument("--last-login-email", "-LastLoginEmail", default="")
+    parser.add_argument("--clear-last-login", "-ClearLastLogin", action="store_true")
     parser.add_argument("--delay-ms", "-DelayMs", type=int, default=700)
     parser.add_argument("--dry-run", "-DryRun", action="store_true")
     args, _ = parser.parse_known_args()
@@ -126,6 +209,8 @@ def main():
             "exe_path": resolved_exe,
             "exe_exists": bool(resolved_exe and Path(resolved_exe).exists()),
             "install_root": install_root,
+            "cdp_flag": cdp_flag,
+            "clear_last_login": bool(args.clear_last_login),
             "antigravity_pids": agy_pids,
             "ls_pids": ls_pids,
         }, indent=2))
@@ -162,7 +247,12 @@ def main():
             except OSError:
                 pass
 
-    time.sleep(0.5)
+    reap_wait = 0.0
+    while reap_wait < 1.0 and any(pid_alive(pid) for pid in agy_pids + ls_pids):
+        time.sleep(0.1)
+        reap_wait += 0.1
+
+    time.sleep(0.4)
 
     # Ensure pin-tab and lastLoginUsername survive shutdown writes
     pin_script = Path(__file__).resolve().parent / "pin-tab.py"
@@ -173,25 +263,27 @@ def main():
             pass
 
     app_storage_path = Path.home() / ".config" / "Antigravity" / "app_storage.json"
-    if args.last_login_email.strip() and app_storage_path.exists():
+    user_scope_path = Path.home() / ".config" / "antigravity" / "credential-user-scope"
+    if args.clear_last_login:
+        try:
+            if user_scope_path.exists():
+                user_scope_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+    if (args.last_login_email.strip() or args.clear_last_login) and app_storage_path.exists():
         try:
             storage = json.loads(app_storage_path.read_text(encoding="utf-8-sig"))
-            storage["agy.onboarding.lastLoginUsername"] = args.last_login_email.strip()
+            storage["agy.onboarding.lastLoginUsername"] = "" if args.clear_last_login else args.last_login_email.strip()
             tmp_path = app_storage_path.with_suffix(".json.tmp")
             tmp_path.write_text(json.dumps(storage, indent=2), encoding="utf-8")
             tmp_path.replace(app_storage_path)
         except Exception:
             pass
 
-    # Relaunch Antigravity detached (preserve CDP flag for Obsidian Prism)
+    # Relaunch Antigravity detached outside the snap scope with scrubbed env
     launch_cmd = [resolved_exe, cdp_flag] if cdp_flag else [resolved_exe]
-    subprocess.Popen(
-        launch_cmd,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
+    clean_env = build_clean_gui_env()
+    relaunch_antigravity(launch_cmd, clean_env)
     return 0
 
 

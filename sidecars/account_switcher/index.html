@@ -1377,7 +1377,7 @@
             Active session (<strong id="signin-current-email" style="color: var(--text-primary);">current account</strong>) will be saved to your pool automatically if needed.
           </p>
           <ol style="padding-left: 14px; display: flex; flex-direction: column; gap: 3px; color: var(--text-secondary);">
-            <li>Click <strong>Open Sign-In Screen</strong> to clear the live session and refresh Antigravity.</li>
+            <li>Click <strong>Open Sign-In Screen</strong> to clear your sign-in and restart Antigravity.</li>
             <li>Sign into your new Google account in the browser when prompted.</li>
             <li>Once Antigravity finishes loading, click <strong>+ Add to Pool</strong>.</li>
           </ol>
@@ -2648,7 +2648,7 @@
           try {
             const res = await fetchApi('/api/prepare-signin', {
               method: 'POST',
-              body: JSON.stringify({ mode: currentSwitchMode })
+              body: JSON.stringify({ mode: 'restart' })
             });
             if (res.status === 404) {
               signInModal.style.display = 'none';
@@ -2658,16 +2658,8 @@
             const data = await res.json();
             if (data && data.success) {
               signInModal.style.display = 'none';
-              const refreshMode = data.refresh_mode || currentSwitchMode || 'restart';
-              if (refreshMode === 'restart') {
-                isSwitching = true;
-                showToast('Session cleared — restarting Antigravity for Sign-In...');
-              } else {
-                showToast('Opening Google Sign-In... Complete login, then click + Add to Pool.');
-                triggerAutoReload();
-                await loadStatus({ force: true });
-                setTimeout(() => { loadStatus({ force: true }); }, 3500);
-              }
+              isSwitching = true;
+              showToast('Session cleared — restarting Antigravity for Sign-In...');
             } else {
               signInModal.style.display = 'none';
               showToast('Sign-in prep failed: ' + (data?.error || 'Unknown error'));
