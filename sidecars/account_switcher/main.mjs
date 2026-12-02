@@ -4,10 +4,19 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 
+import { homedir } from 'node:os';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const IS_WIN = process.platform === 'win32';
+const HOME_DIR = process.env.USERPROFILE || process.env.HOME || homedir();
 const PS_SCRIPT = join(__dirname, '..', '..', 'skills', 'account-switcher', 'scripts', 'account-switcher.ps1');
-const PROFILES_PATH = join(process.env.USERPROFILE, '.gemini', 'config', 'account-switcher', 'profiles.json');
-const USER_SCOPE_PATH = join(process.env.APPDATA, 'Antigravity', 'credential-user-scope');
+const PY_SCRIPT = join(__dirname, '..', '..', 'skills', 'account-switcher', 'scripts', 'account-switcher.py');
+const PROFILES_PATH = join(HOME_DIR, '.gemini', 'config', 'account-switcher', 'profiles.json');
+const PRISM_CONFIG_PATH = join(HOME_DIR, '.gemini', 'config', 'plugins', 'obsidian-prism', 'config.json');
+const PRISM_RIG_PATH = join(HOME_DIR, '.gemini', 'config', 'plugins', 'obsidian-prism', 'dual-mascot-rig.js');
+const USER_SCOPE_PATH = IS_WIN
+  ? join(process.env.APPDATA || join(HOME_DIR, 'AppData', 'Roaming'), 'Antigravity', 'credential-user-scope')
+  : join(HOME_DIR, '.config', 'antigravity', 'credential-user-scope');
 
 let lastFsChangeAt = Date.now();
 for (const dirToWatch of [dirname(PROFILES_PATH), dirname(USER_SCOPE_PATH)]) {
@@ -24,24 +33,25 @@ for (const dirToWatch of [dirname(PROFILES_PATH), dirname(USER_SCOPE_PATH)]) {
 
 function runPs(action, name = '', extra = []) {
   return new Promise((resolve, reject) => {
-    const args = [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy', 'Bypass',
-      '-File', PS_SCRIPT,
-      '-Action', action,
-      '-Json'
-    ];
+    const cmd = IS_WIN ? 'powershell.exe' : 'python3';
+    const args = IS_WIN
+      ? ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', PS_SCRIPT, '-Action', action, '-Json']
+      : [PY_SCRIPT, '--action', action, '--json'];
+
     if (name) {
-      args.push('-Name', name);
+      args.push(IS_WIN ? '-Name' : '--name', name);
     }
     if (extra && extra.length) {
-      args.push(...extra);
+      if (!IS_WIN && action === 'set-plan') {
+        args.push('--plan', ...extra);
+      } else {
+        args.push(...extra);
+      }
     }
 
-    execFile('powershell.exe', args, { encoding: 'utf-8' }, (err, stdout, stderr) => {
+    execFile(cmd, args, { encoding: 'utf-8' }, (err, stdout, stderr) => {
       if (err) {
-        console.error(`[account-switcher] error running ps ${action}:`, stderr || err.message);
+        console.error(`[account-switcher] error running backend ${action}:`, stderr || err.message);
         return reject(new Error(stderr || err.message));
       }
       try {
@@ -395,6 +405,41 @@ app.page('/app.js', () => {
   });
 });
 
+app.page('/dual-mascot-rig.js', () => {
+  const code = existsSync(PRISM_RIG_PATH) ? readFileSync(PRISM_RIG_PATH, 'utf-8') : '';
+  return new Response(code, {
+    contentType: 'application/javascript; charset=utf-8',
+    headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' }
+  });
+});
+
+app.api('/api/prism-theme', () => {
+  try {
+    const cfg = safeReadJson(PRISM_CONFIG_PATH) || {};
+    const db = safeReadJson(PROFILES_PATH) || {};
+    const acctMascot = cfg.accountSwitcherMascots && cfg.accountSwitcherMascots !== 'follow'
+      ? cfg.accountSwitcherMascots
+      : (cfg.mascot || 'quad-minis');
+    const acctTheme = (cfg.accountSwitcherTheme === 'light' || cfg.accountSwitcherTheme === 'dark')
+      ? cfg.accountSwitcherTheme
+      : (cfg.theme || 'auto');
+    const switchMode = db.settings?.switch_mode || cfg.accountSwitcherSwitchMode || 'restart';
+    return {
+      ok: true,
+      palette: String(cfg.palette || 'obsidian'),
+      lightPreset: String(cfg.lightPreset || 'crystal'),
+      cornerStyle: String(cfg.cornerStyle || 'balanced'),
+      motionLevel: String(cfg.motionLevel || 'standard'),
+      accentTone: String(cfg.accentTone || 'follow'),
+      mascot: String(acctMascot),
+      theme: String(acctTheme),
+      switchMode: String(switchMode),
+    };
+  } catch (err) {
+    return { ok: false, palette: 'obsidian', lightPreset: 'crystal', cornerStyle: 'balanced', motionLevel: 'standard', mascot: 'quad-minis', theme: 'auto', switchMode: 'restart', error: err.message };
+  }
+}, 'GET');
+
 // API Endpoints
 function buildActiveFromLivePs(liveRes, liveQuotaRes, liveUserStatus = null, profilesList = []) {
   const liveQuota = liveQuotaRes?.buckets || null;
@@ -745,6 +790,15 @@ app.api('/api/settings', async (data) => {
     db.settings = { ...(db.settings || {}), switch_mode: mode };
     writeFileSync(PROFILES_PATH, JSON.stringify(db, null, 4), 'utf-8');
     lastFsChangeAt = Date.now();
+    try {
+      if (existsSync(PRISM_CONFIG_PATH)) {
+        const prismCfg = safeReadJson(PRISM_CONFIG_PATH) || {};
+        if (prismCfg.accountSwitcherSwitchMode !== mode) {
+          prismCfg.accountSwitcherSwitchMode = mode;
+          writeFileSync(PRISM_CONFIG_PATH, JSON.stringify(prismCfg, null, 2), 'utf-8');
+        }
+      }
+    } catch {}
     return { success: true, settings: db.settings };
   } catch (err) {
     return { success: false, error: err.message };
