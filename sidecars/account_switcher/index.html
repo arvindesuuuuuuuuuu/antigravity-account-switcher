@@ -2216,15 +2216,16 @@
                 try {
                   const sRes = await fetchApi('/api/save', {
                     method: 'POST',
-                    body: JSON.stringify({ name: googleNameEl.textContent || '' })
+                    body: JSON.stringify({ name: '' })
                   });
                   const sData = await sRes.json();
-                  if (sData && sData.success) {
-                    showToast(`Added '${googleNameEl.textContent || currentActiveEmail}' to your pool!`);
+                  if (sData && sData.success && sData.result?.status === 'saved') {
+                    const savedLabel = sData.result.profile || sData.result.email || currentActiveEmail;
+                    showToast(`Added '${savedLabel}' to your pool!`);
                     detectedBanner.style.display = 'none';
                     await loadStatus({ force: true });
                   } else {
-                    showToast('Save failed: ' + (sData?.error || 'Unknown error'));
+                    showToast('Save failed: ' + (sData?.error || sData?.result?.message || 'Unknown error'));
                   }
                 } catch (err) {
                   showToast('Error saving: ' + err.message);
@@ -2596,13 +2597,14 @@
             body: JSON.stringify({ name })
           });
           const data = await res.json();
-          if (data && data.success) {
+          if (data && data.success && data.result?.status === 'saved') {
             try { mascotStage?.triggerDemo?.('feedDonut'); } catch {}
-            showToast('Saved current Google account to pool!');
+            const savedLabel = data.result.profile || data.result.email || 'account';
+            showToast(`Saved '${savedLabel}' to pool!`);
             newProfileInput.value = '';
             await loadStatus({ force: true });
           } else {
-            showToast('Save failed: ' + (data?.error || 'Unknown error'));
+            showToast('Save failed: ' + (data?.error || data?.result?.message || 'Unknown error'));
           }
         } catch (err) {
           showToast('Error saving profile: ' + err.message);

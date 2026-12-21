@@ -45,6 +45,11 @@ $profilesFile = Join-Path $configDir 'profiles.json'
 $appStoragePath = Join-Path $env:APPDATA 'Antigravity\app_storage.json'
 $userScopePath = Join-Path $env:APPDATA 'Antigravity\credential-user-scope'
 $cliUsagePath = Join-Path $env:USERPROFILE '.gemini\antigravity-cli\reyadex-usage.json'
+$credTargetUnified = 'gemini:antigravity-unified'
+$credUserUnified = 'antigravity-unified'
+$credTargetLegacy = 'gemini:antigravity'
+$credUserLegacy = 'antigravity'
+$unifiedSessionPath = Join-Path $env:USERPROFILE '.gemini\antigravity-unified-session'
 
 # Win32 Credential Manager API Wrapper
 if (-not ([System.Management.Automation.PSTypeName]'Win32CredMgr').Type) {
@@ -444,11 +449,29 @@ function Save-ProfilesDb($db) {
     Write-Utf8NoBom $profilesFile $json
 }
 
+function Read-AntigravityCredential {
+    foreach ($candidate in @(
+        @{ Target = $credTargetUnified; User = $credUserUnified },
+        @{ Target = $credTargetLegacy; User = $credUserLegacy }
+    )) {
+        $raw = [Win32CredMgr]::ReadGeneric($candidate.Target)
+        if (-not [string]::IsNullOrWhiteSpace($raw)) {
+            return [PSCustomObject]@{
+                Target = $candidate.Target
+                User = $candidate.User
+                Raw = $raw
+            }
+        }
+    }
+    return $null
+}
+
 function Get-LiveSession {
-    $raw = [Win32CredMgr]::ReadGeneric("gemini:antigravity")
-    if ([string]::IsNullOrWhiteSpace($raw)) {
+    $cred = Read-AntigravityCredential
+    if (-not $cred) {
         return $null
     }
+    $raw = $cred.Raw
     try {
         $json = $raw | ConvertFrom-Json
         $email = $json.id_token_email
@@ -486,6 +509,8 @@ function Get-LiveSession {
             ExpiresInMinutes = $expiresIn
             IsExpired = $isExpired
             UserScope = $userScope
+            CredTarget = $cred.Target
+            CredUser = $cred.User
         }
     } catch {
         return $null
@@ -649,6 +674,7 @@ switch ($Action) {
             expires_in_minutes = $live.ExpiresInMinutes
             is_expired = $live.IsExpired
             user_scope = $live.UserScope
+            credential_target = $live.CredTarget
         }
 
         if ($Json) {
@@ -853,6 +879,7 @@ switch ($Action) {
             auth_method = $live.AuthMethod
             writer_id = $live.WriterId
             credential_blob = $live.Raw
+            credential_target = $live.CredTarget
             user_scope = $live.UserScope
             quota = $q
             quota_updated_at = if ($q) { $nowIso } else { $null }
@@ -923,12 +950,17 @@ switch ($Action) {
             return
         }
 
-        # 1. Write target credential blob to Windows Credential Manager
-        $ok = [Win32CredMgr]::WriteGeneric("gemini:antigravity", "antigravity", $targetProfile.credential_blob)
+        # 1. Write target credential blob to Windows Credential Manager (unified preferred when active)
+        $useUnified = (Test-Path $unifiedSessionPath) -or [bool]([Win32CredMgr]::ReadGeneric($credTargetUnified)) -or ($targetProfile.credential_target -eq $credTargetUnified)
+        $writeTarget = if ($useUnified) { $credTargetUnified } else { $credTargetLegacy }
+        $writeUser = if ($useUnified) { $credUserUnified } else { $credUserLegacy }
+        $otherTarget = if ($useUnified) { $credTargetLegacy } else { $credTargetUnified }
+        $ok = [Win32CredMgr]::WriteGeneric($writeTarget, $writeUser, $targetProfile.credential_blob)
         if (-not $ok) {
-            Write-Error "Failed to update Windows Credential Manager."
+            Write-Error "Failed to update Windows Credential Manager ($writeTarget)."
             return
         }
+        [Win32CredMgr]::DeleteGeneric($otherTarget) | Out-Null
 
         # 2. Update or clear user_scope so old account scope does not linger
         if ($targetProfile.user_scope) {
@@ -1158,7 +1190,8 @@ switch ($Action) {
             }
         }
 
-        [Win32CredMgr]::DeleteGeneric("gemini:antigravity") | Out-Null
+        [Win32CredMgr]::DeleteGeneric($credTargetUnified) | Out-Null
+        [Win32CredMgr]::DeleteGeneric($credTargetLegacy) | Out-Null
         if (Test-Path $userScopePath) {
             Remove-Item -Path $userScopePath -Force -ErrorAction SilentlyContinue
         }
