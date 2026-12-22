@@ -24,8 +24,26 @@ APP_STORAGE_PATH = Path.home() / ".config" / "Antigravity" / "app_storage.json"
 USER_SCOPE_PATH = Path.home() / ".config" / "antigravity" / "credential-user-scope"
 CLI_USAGE_PATH = Path.home() / ".gemini" / "antigravity-cli" / "reyadex-usage.json"
 
-CRED_ATTRS = {"service": "gemini", "username": "antigravity"}
-CRED_LABEL = "Password for 'antigravity' on 'gemini'"
+CRED_TARGET_UNIFIED = "gemini:antigravity-unified"
+CRED_USER_UNIFIED = "antigravity-unified"
+CRED_TARGET_LEGACY = "gemini:antigravity"
+CRED_USER_LEGACY = "antigravity"
+UNIFIED_SESSION_PATH = Path.home() / ".gemini" / "antigravity-unified-session"
+
+CRED_TARGETS = (
+    {
+        "target": CRED_TARGET_UNIFIED,
+        "service": "gemini",
+        "username": CRED_USER_UNIFIED,
+        "label": "Password for 'antigravity-unified' on 'gemini'",
+    },
+    {
+        "target": CRED_TARGET_LEGACY,
+        "service": "gemini",
+        "username": CRED_USER_LEGACY,
+        "label": "Password for 'antigravity' on 'gemini'",
+    },
+)
 
 VALID_ACTIONS = {
     "active", "list", "save", "switch", "delete", "remove", "next",
@@ -45,27 +63,49 @@ def write_utf8_atomic(target_path: Path, content: str):
     tmp_path.replace(target_path)
 
 
-def read_secret() -> str | None:
-    svc = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS, None)
+def _iter_matching_items(svc, username: str):
     for col in svc.get_collections():
         for item in col.get_items():
             attrs = item.get_attributes()
-            if attrs.get("service") == "gemini" and attrs.get("username") == "antigravity":
-                item.load_secret_sync(None)
-                sec = item.get_secret()
-                if sec is not None:
-                    return sec.get_text()
+            if attrs.get("service") == "gemini" and attrs.get("username") == username:
+                yield item
+
+
+def read_secret_for_user(username: str) -> str | None:
+    svc = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS, None)
+    for item in _iter_matching_items(svc, username):
+        item.load_secret_sync(None)
+        sec = item.get_secret()
+        if sec is not None:
+            txt = sec.get_text()
+            if txt and txt.strip():
+                return txt
     return None
 
 
-def write_secret(blob: str) -> bool:
+def read_antigravity_credential() -> dict | None:
+    for candidate in CRED_TARGETS:
+        raw = read_secret_for_user(candidate["username"])
+        if raw:
+            return {
+                "target": candidate["target"],
+                "username": candidate["username"],
+                "raw": raw,
+            }
+    return None
+
+
+def read_secret() -> str | None:
+    cred = read_antigravity_credential()
+    return cred["raw"] if cred else None
+
+
+def write_secret(blob: str, target_spec: dict | None = None) -> bool:
+    spec = target_spec or CRED_TARGETS[1]
     svc = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS, None)
     val = Secret.Value.new(blob, -1, "text/plain")
-    for col in svc.get_collections():
-        for item in col.get_items():
-            attrs = item.get_attributes()
-            if attrs.get("service") == "gemini" and attrs.get("username") == "antigravity":
-                return bool(item.set_secret_sync(val, None))
+    for item in _iter_matching_items(svc, spec["username"]):
+        return bool(item.set_secret_sync(val, None))
 
     default_col = Secret.Collection.for_alias_sync(svc, Secret.COLLECTION_DEFAULT, Secret.CollectionFlags.NONE, None)
     if default_col is None:
@@ -77,8 +117,8 @@ def write_secret(blob: str) -> bool:
     created = Secret.Item.create_sync(
         default_col,
         None,
-        CRED_ATTRS,
-        CRED_LABEL,
+        {"service": spec["service"], "username": spec["username"]},
+        spec["label"],
         val,
         Secret.ItemCreateFlags.REPLACE,
         None,
@@ -86,15 +126,20 @@ def write_secret(blob: str) -> bool:
     return created is not None
 
 
-def delete_secret() -> bool:
+def delete_secret_for_user(username: str) -> bool:
     svc = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS, None)
     deleted = False
-    for col in svc.get_collections():
-        for item in col.get_items():
-            attrs = item.get_attributes()
-            if attrs.get("service") == "gemini" and attrs.get("username") == "antigravity":
-                if item.delete_sync(None):
-                    deleted = True
+    for item in _iter_matching_items(svc, username):
+        if item.delete_sync(None):
+            deleted = True
+    return deleted
+
+
+def delete_secret() -> bool:
+    deleted = False
+    for candidate in CRED_TARGETS:
+        if delete_secret_for_user(candidate["username"]):
+            deleted = True
     return deleted
 
 
@@ -157,9 +202,10 @@ def parse_iso_dt(value: str) -> datetime | None:
 
 
 def get_live_session() -> dict | None:
-    raw = read_secret()
-    if not raw or not raw.strip():
+    cred = read_antigravity_credential()
+    if not cred:
         return None
+    raw = cred["raw"]
     try:
         parsed = json.loads(raw)
     except Exception:
@@ -198,6 +244,8 @@ def get_live_session() -> dict | None:
         "expires_in_minutes": expires_in,
         "is_expired": is_expired,
         "user_scope": user_scope,
+        "credential_target": cred["target"],
+        "credential_user": cred["username"],
     }
 
 
@@ -538,6 +586,7 @@ def main():
             "expires_in_minutes": live["expires_in_minutes"],
             "is_expired": live["is_expired"],
             "user_scope": live["user_scope"],
+            "credential_target": live["credential_target"],
         }
         if opts.json:
             print(json.dumps(result, indent=2))
@@ -688,7 +737,11 @@ def main():
         profile_name = (name or google_name or (resolved_email.split("@")[0] if resolved_email else "Account")).strip()
         db = load_profiles_db()
         if profile_name in db["profiles"] and not opts.force:
-            print(f"Profile '{profile_name}' already exists. Use --force / -Force to overwrite.")
+            msg = f"Profile '{profile_name}' already exists. Use --force / -Force to overwrite."
+            if opts.json:
+                print(json.dumps({"status": "exists", "profile": profile_name, "message": msg}))
+            else:
+                print(msg)
             return 0
 
         if ls_us and ls_us.get("plan") and ls_us["plan"] != "Free":
@@ -706,6 +759,7 @@ def main():
             "auth_method": live["auth_method"],
             "writer_id": live["writer_id"],
             "credential_blob": live["raw"],
+            "credential_target": live["credential_target"],
             "user_scope": live["user_scope"],
             "quota": q,
             "quota_updated_at": now_iso if q else None,
@@ -731,9 +785,18 @@ def main():
             print(f"Profile '{name}' not found. Run 'agy-account list' to see available profiles.", file=sys.stderr)
             return 1
 
-        if not write_secret(target_profile["credential_blob"]):
-            print("Failed to update Linux Secret Service keyring.", file=sys.stderr)
+        use_unified = (
+            UNIFIED_SESSION_PATH.exists()
+            or (read_secret_for_user(CRED_USER_UNIFIED) is not None)
+            or (target_profile.get("credential_target") == CRED_TARGET_UNIFIED)
+        )
+        write_spec = CRED_TARGETS[0] if use_unified else CRED_TARGETS[1]
+        other_spec = CRED_TARGETS[1] if use_unified else CRED_TARGETS[0]
+
+        if not write_secret(target_profile["credential_blob"], write_spec):
+            print(f"Failed to update Linux Secret Service keyring ({write_spec['target']}).", file=sys.stderr)
             return 1
+        delete_secret_for_user(other_spec["username"])
 
         if target_profile.get("user_scope"):
             if USER_SCOPE_PATH.parent.exists():
